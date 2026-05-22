@@ -28,6 +28,38 @@ class RuntimeTest(unittest.TestCase):
         dotenv.load_dotenv = lambda *args, **kwargs: None
         sys.modules["dotenv"] = dotenv
 
+        pydantic = types.ModuleType("pydantic")
+        class BaseModel:
+            def __init__(self, **kwargs):
+                for k, v in kwargs.items():
+                    setattr(self, k, v)
+        pydantic.BaseModel = BaseModel
+        pydantic.Field = lambda default=None, **kw: default
+        pydantic.BeforeValidator = lambda fn: fn
+        sys.modules["pydantic"] = pydantic
+
+        pymongo = types.ModuleType("pymongo")
+        class AsyncMongoClient:
+            def __init__(self, *a, **kw): pass
+            def __getitem__(self, name): return {}
+            def close(self): pass
+        pymongo.AsyncMongoClient = AsyncMongoClient
+        pymongo.ReturnDocument = types.SimpleNamespace(AFTER="after", BEFORE="before")
+        sys.modules["pymongo"] = pymongo
+
+        pymongo_async_db = types.ModuleType("pymongo.asynchronous.database")
+        class AsyncDatabase: pass
+        pymongo_async_db.AsyncDatabase = AsyncDatabase
+        sys.modules["pymongo.asynchronous"] = types.ModuleType("pymongo.asynchronous")
+        sys.modules["pymongo.asynchronous.database"] = pymongo_async_db
+
+        bson = types.ModuleType("bson")
+        class ObjectId:
+            def __init__(self, oid=None): self._id = oid or "fake"
+            def __str__(self): return str(self._id)
+        bson.ObjectId = ObjectId
+        sys.modules["bson"] = bson
+
         target = Path(__file__).resolve().parents[1] / "mcp" / "main.py"
         spec = importlib.util.spec_from_file_location("a2a_mcp_main", target)
         cls.mod = importlib.util.module_from_spec(spec)
