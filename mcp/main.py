@@ -2,7 +2,8 @@ from fastmcp import FastMCP
 from pydantic import BaseModel, Field, BeforeValidator
 from datetime import datetime, timedelta
 from typing import List, Optional, Annotated # Added Annotated
-import motor.motor_asyncio
+from pymongo import AsyncMongoClient, ReturnDocument
+from pymongo.asynchronous.database import AsyncDatabase
 from bson import ObjectId
 import os
 from dotenv import load_dotenv
@@ -18,8 +19,8 @@ DATABASE_NAME = "agent_memory" # Using a different DB name to avoid conflicts
 MEETINGS_COLLECTION = "meeting_slots"
 
 # Global MongoDB client and database
-mongo_client: Optional[motor.motor_asyncio.AsyncIOMotorClient] = None
-db: Optional[motor.motor_asyncio.AsyncIOMotorDatabase] = None
+mongo_client: Optional[AsyncMongoClient] = None
+db: Optional[AsyncDatabase] = None
 
 async def connect_to_mongo():
     global mongo_client, db
@@ -31,7 +32,7 @@ async def connect_to_mongo():
                 mongo_client.close()
             except Exception as e:
                 print(f"Error closing existing mongo_client: {e}")
-        mongo_client = motor.motor_asyncio.AsyncIOMotorClient(MONGO_DETAILS)
+        mongo_client = AsyncMongoClient(MONGO_DETAILS)
         db = mongo_client[DATABASE_NAME]
         print(f"Connected to MongoDB database: {DATABASE_NAME}")
         # Call initial data setup only if db was just initialized
@@ -163,7 +164,7 @@ async def schedule_meeting(request: ScheduleMeetingRequest) -> MeetingSlotRespon
         updated_slot = await collection.find_one_and_update(
             {"_id": existing_slot_data["_id"]}, # Find by ID
             {"$set": update_fields},
-            return_document=motor.motor_asyncio.ReturnDocument.AFTER,
+            return_document=ReturnDocument.AFTER,
         )
         if updated_slot:
             return MeetingSlotResponse(
