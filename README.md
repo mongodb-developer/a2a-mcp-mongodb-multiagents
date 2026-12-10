@@ -144,6 +144,12 @@ The LangGraph agents use a sophisticated three-tier memory architecture powered 
 The system requires the following environment variables:
 
 *   **MONGODB_URI**: MongoDB connection string for all memory operations.
+    1. [Use a free Atlas account](https://www.mongodb.com/cloud/atlas/register) (recommended if you plan to keep your work)
+        * Register for a free MongoDB Atlas account
+        * Create a new database cluster
+        * Obtain the connection string
+    2. Try it now (no account required) with an Ephemeral Atlas Cluster
+        * Run one command that creates an [Atlas Ephemeral Cluster](https://www.mongodb.com/docs/atlas/tutorial/create-ephemeral-cluster/#create-the-ephemeral-cluster) to get a free cluster and connection string. It lasts 48 hours. Claim it by registering within 7 days to keep it.
 *   **GOOGLE_API_KEY**: Required for both the `gemini-flash-2.5` language 
 *   **VOYAGE_API_KEY**: Required for `voyage-3.5` embedding model
 
